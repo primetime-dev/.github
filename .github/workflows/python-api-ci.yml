@@ -1,0 +1,56 @@
+name: Reusable Python API CI
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner OS.
+        required: false
+        default: ubuntu-latest
+        type: string
+      python-version:
+        description: Python version used for the repo contract.
+        required: false
+        default: "3.13"
+        type: string
+      working-directory:
+        description: Directory containing the Python project.
+        required: false
+        default: .
+        type: string
+
+jobs:
+  checks:
+    runs-on: ${{ inputs.runs-on }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+      - name: Bootstrap repo contract
+        run: make bootstrap
+      - name: Run repo lint hooks
+        run: |
+          make pre-lint
+          make lint
+          make post-lint
+      - name: Central SAST placeholder
+        run: echo "Run centralized SAST policy here"
+      - name: Run repo test hooks
+        run: |
+          make pre-test
+          make test
+          make post-test
+      - name: Central policy management placeholder
+        run: echo "Run centralized policy management here"
+      - name: Run repo build hooks
+        run: |
+          make pre-build
+          make build
+          make post-build
