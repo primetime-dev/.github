@@ -16,8 +16,9 @@ Central reusable GitHub Actions workflows for Primetime Python API repositories.
 - `.github/workflows/docker-build-deploy.yml`
   - build Docker image
   - push image to `ghcr.io`
-  - apply Kubernetes manifests
-  - patch the live Deployment image to the current commit SHA tag
+  - pull the shared public `flask-service` chart from GHCR
+  - run `helm upgrade --install` with a repo-owned values file
+  - deploy the current commit SHA image through the shared chart
 
 ## Consumer Example
 
@@ -55,12 +56,27 @@ build:
 post-build:
 ```
 
+## Consumer Example
+
+```yaml
+jobs:
+  build-and-deploy:
+    uses: primetime-dev/.github/.github/workflows/docker-build-deploy.yml@main
+    with:
+      image-name: demo-service-api
+      release-name: demo-service-api
+      namespace: demo-services
+      values-file: deploy/values.yaml
+    secrets:
+      KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+```
+
 ## Notes
 
 - These workflows are intended for Python API repos with a `Makefile`, `Dockerfile`, `src/`,
-  `tests/`, and `k8s/`.
+  `tests/`, and `deploy/values.yaml`.
 - Every repo should define the full target contract, even when some hooks are empty.
 - `bootstrap` should install from `uv.lock` with a frozen sync so CI does not mutate or
   refresh dependency state on the fly.
-- Deploy uses `kubectl apply -f k8s/` followed by `kubectl set image` with the current
-  commit SHA tag.
+- Deploy uses `helm upgrade --install` against the shared public `flask-service` chart
+  and sets the current commit SHA as the image tag at deploy time.

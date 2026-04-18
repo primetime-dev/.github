@@ -7,17 +7,27 @@ on:
         description: Docker image name to build.
         required: true
         type: string
-      deployment-name:
-        description: Kubernetes deployment name to update.
-        required: true
-        type: string
-      container-name:
-        description: Kubernetes container name to update.
+      release-name:
+        description: Helm release name to install or upgrade.
         required: true
         type: string
       namespace:
         description: Kubernetes namespace.
         required: true
+        type: string
+      values-file:
+        description: Path to the Helm values file relative to the working directory.
+        required: true
+        type: string
+      chart-ref:
+        description: OCI Helm chart reference.
+        required: false
+        default: oci://ghcr.io/primetime-dev/charts/flask-service
+        type: string
+      chart-version:
+        description: Helm chart version to deploy.
+        required: false
+        default: 0.1.0
         type: string
       working-directory:
         description: Directory containing the API project.
@@ -60,6 +70,9 @@ jobs:
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
 
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
       - name: Write kubeconfig
         env:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
@@ -87,11 +100,12 @@ jobs:
           kubectl config current-context
           kubectl version --output=yaml >/dev/null
 
-      - name: Apply manifests
-        run: kubectl apply -f k8s/
-
-      - name: Update deployment image
+      - name: Deploy chart
         run: |
-          kubectl set image deployment/${{ inputs.deployment-name }} \
-            ${{ inputs.container-name }}="${IMAGE_URI}" \
-            --namespace "${{ inputs.namespace }}"
+          helm upgrade --install "${{ inputs.release-name }}" "${{ inputs.chart-ref }}" \
+            --version "${{ inputs.chart-version }}" \
+            --namespace "${{ inputs.namespace }}" \
+            --create-namespace \
+            -f "${{ inputs.values-file }}" \
+            --set image.repository="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ inputs.image-name }}" \
+            --set image.tag="${GITHUB_SHA}"
