@@ -18,7 +18,7 @@ Central reusable GitHub Actions workflows for Primetime Python API repositories.
   - push image to `ghcr.io`
   - pull the shared public `flask-service` chart from GHCR
   - run `helm upgrade --install` with a repo-owned values file
-  - deploy the current commit SHA image through the shared chart
+  - deploy the current commit SHA image through the shared chart and wait for readiness
 
 ## Consumer Example
 
@@ -80,3 +80,4 @@ jobs:
   refresh dependency state on the fly.
 - Deploy uses `helm upgrade --install` against the shared public `flask-service` chart
   and sets the current commit SHA as the image tag at deploy time.
+- Helm deploys wait up to five minutes for Kubernetes resources to become ready.

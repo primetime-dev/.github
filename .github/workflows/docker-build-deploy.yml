@@ -108,4 +108,6 @@ jobs:
             --create-namespace \
             -f "${{ inputs.values-file }}" \
             --set image.repository="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ inputs.image-name }}" \
-            --set image.tag="${GITHUB_SHA}"
+            --set image.tag="${GITHUB_SHA}" \
+            --wait \
+            --timeout 5m

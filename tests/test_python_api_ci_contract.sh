@@ -4,12 +4,12 @@ set -euo pipefail
 workflow_file="${1:-/Users/max.kryvych/Projects/primetime-dev/.github/.github/workflows/python-api-ci.yml}"
 
 assert_contains() {
-  local needle="$1"
+	local needle="$1"
 
-  if ! grep -Fq "$needle" "$workflow_file"; then
-    echo "Expected workflow to contain: $needle" >&2
-    exit 1
-  fi
+	if ! grep -Fq "$needle" "$workflow_file"; then
+		echo "Expected workflow to contain: $needle" >&2
+		exit 1
+	fi
 }
 
 assert_contains "make pre-lint"
